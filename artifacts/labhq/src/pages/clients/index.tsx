@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useLocation } from 'wouter';
 import { ChevronDown, ChevronUp, MoreVertical, QrCode } from 'lucide-react';
-import { mockClients, Client } from '@/data/clients';
+import { mockClients, Client, mockGlobalActivity, ChecklistItem } from '@/data/clients';
 import { useSearch } from '@/contexts/search-context';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -26,6 +26,19 @@ function progressColor(status: Client['status']) {
   if (status === 'Live')      return '#22C55E';
   if (status === 'Attention') return '#EF4444';
   return '#F59E0B'; // QA / Setting up
+}
+
+/** Read checklist progress from localStorage; fall back to mock value. */
+function getStoredProgress(clientId: string, fallback: number): number {
+  try {
+    const raw = localStorage.getItem(`labhq-checklist-${clientId}`);
+    if (!raw) return fallback;
+    const items: ChecklistItem[] = JSON.parse(raw);
+    if (!items.length) return fallback;
+    return Math.round((items.filter((i) => i.checked).length / items.length) * 100);
+  } catch {
+    return fallback;
+  }
 }
 
 function RowActionsMenu({ client }: { client: Client }) {
@@ -118,6 +131,17 @@ export default function ClientsPage() {
       setSortDir('asc');
     }
   };
+
+  // Map clientId → most-recent attention reason from global activity
+  const attentionReasons = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const entry of mockGlobalActivity) {
+      if (entry.type === 'attention' && !map[entry.clientId]) {
+        map[entry.clientId] = entry.text;
+      }
+    }
+    return map;
+  }, []);
 
   const filteredClients = useMemo(() => {
     let result = mockClients.filter((c) =>
@@ -226,10 +250,10 @@ export default function ClientsPage() {
           >
             Status <SortIcon col="status" />
           </div>
-          <div className="w-[20%] font-medium">Progress</div>
-          <div className="w-[15%] font-medium">Owner</div>
+          <div className="w-[20%] font-medium hidden md:block">Progress</div>
+          <div className="w-[15%] font-medium hidden md:block">Owner</div>
           <div
-            className="w-[15%] font-medium group cursor-pointer flex items-center select-none hover:text-[#374151] transition-colors"
+            className="hidden md:flex w-[15%] font-medium group cursor-pointer items-center select-none hover:text-[#374151] transition-colors"
             onClick={() => handleSort('deployedAt')}
           >
             Deployed <SortIcon col="deployedAt" />
@@ -240,63 +264,72 @@ export default function ClientsPage() {
         {/* Body */}
         {filteredClients.length > 0 ? (
           <div>
-            {filteredClients.map((client) => (
-              <div
-                key={client.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setLocation(`/clients/${client.id}`)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLocation(`/clients/${client.id}`); } }}
-                className="flex items-center px-4 h-[48px] border-b border-[#E8E8EF] hover:bg-[#FAFAFB] cursor-pointer group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#7C4DFF]"
-              >
-                {/* Client */}
-                <div className="w-[30%] flex items-center gap-2.5">
-                  <div className="w-[28px] h-[28px] rounded-full bg-[#F1F0F7] text-[#6B6980] flex items-center justify-center text-[12px] font-semibold flex-shrink-0">
-                    {client.initials}
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[13px] font-medium text-[#111827] truncate">{client.name}</span>
-                    <span className="text-[11px] text-[#9CA3AF]">{client.niche}</span>
-                  </div>
-                </div>
+            {filteredClients.map((client) => {
+              const liveProgress = getStoredProgress(client.id, client.progress);
+              const attentionReason = client.status === 'Attention' ? attentionReasons[client.id] : null;
 
-                {/* Status */}
-                <div className="w-[15%]">
-                  <StatusBadge status={client.status} />
-                </div>
-
-                {/* Progress */}
-                <div className="w-[20%] flex items-center gap-2.5 pr-4">
-                  <div className="h-[3px] flex-1 bg-[#F3F4F6] rounded-full overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{ width: `${client.progress}%`, background: progressColor(client.status) }}
-                    />
+              return (
+                <div
+                  key={client.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setLocation(`/clients/${client.id}`)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLocation(`/clients/${client.id}`); } }}
+                  className="flex items-center px-4 h-[48px] border-b border-[#E8E8EF] hover:bg-[#FAFAFB] cursor-pointer group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-[#7C4DFF]"
+                >
+                  {/* Client */}
+                  <div className="w-[30%] flex items-center gap-2.5">
+                    <div className="w-[28px] h-[28px] rounded-full bg-[#F1F0F7] text-[#6B6980] flex items-center justify-center text-[12px] font-semibold flex-shrink-0">
+                      {client.initials}
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-[13px] font-medium text-[#111827] truncate">{client.name}</span>
+                      {attentionReason ? (
+                        <span className="text-[11px] text-[#DC2626]/60 truncate">{attentionReason}</span>
+                      ) : (
+                        <span className="text-[11px] text-[#9CA3AF]">{client.niche}</span>
+                      )}
+                    </div>
                   </div>
-                  <span className="text-[12px] text-[#9CA3AF] tabular-nums min-w-[32px] text-right">{client.progress}%</span>
-                </div>
 
-                {/* Owner */}
-                <div className="w-[15%] flex items-center gap-2">
-                  <div className="w-[22px] h-[22px] rounded-full bg-[#F1F0F7] flex items-center justify-center text-[10px] text-[#6B6980] font-semibold">
-                    {client.owner[0]}
+                  {/* Status */}
+                  <div className="w-[15%]">
+                    <StatusBadge status={client.status} />
                   </div>
-                  <span className="text-[13px] text-[#374151]">{client.owner}</span>
-                </div>
 
-                {/* Deployed */}
-                <div className="w-[15%]">
-                  <span className="text-[13px] text-[#9CA3AF]">{client.deployedRelative}</span>
-                </div>
+                  {/* Progress */}
+                  <div className="w-[20%] hidden md:flex items-center gap-2.5 pr-4">
+                    <div className="h-[3px] flex-1 bg-[#F3F4F6] rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{ width: `${liveProgress}%`, background: progressColor(client.status) }}
+                      />
+                    </div>
+                    <span className="text-[12px] text-[#9CA3AF] tabular-nums min-w-[32px] text-right">{liveProgress}%</span>
+                  </div>
 
-                {/* Actions */}
-                <div className="w-[5%] flex justify-end">
-                  <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                    <RowActionsMenu client={client} />
+                  {/* Owner */}
+                  <div className="w-[15%] hidden md:flex items-center gap-2">
+                    <div className="w-[22px] h-[22px] rounded-full bg-[#F1F0F7] flex items-center justify-center text-[10px] text-[#6B6980] font-semibold">
+                      {client.owner[0]}
+                    </div>
+                    <span className="text-[13px] text-[#374151]">{client.owner}</span>
+                  </div>
+
+                  {/* Deployed */}
+                  <div className="w-[15%] hidden md:block">
+                    <span className="text-[13px] text-[#9CA3AF]">{client.deployedRelative}</span>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="w-[5%] flex justify-end">
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      <RowActionsMenu client={client} />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="py-20 flex flex-col items-center justify-center text-center">

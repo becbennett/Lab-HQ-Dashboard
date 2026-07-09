@@ -9,6 +9,21 @@ const inputCls =
 const selectCls =
   'w-full h-[32px] px-3 text-[13px] border border-[#E8E8EF] rounded-[6px] outline-none focus:border-[#7C4DFF] focus:ring-1 focus:ring-[#7C4DFF] transition-colors bg-white appearance-none cursor-pointer';
 
+const SAVE_BAR = (saved: boolean, onSave: () => void) => (
+  <div className="fixed bottom-6 right-6 z-50">
+    <div className="flex items-center gap-2 bg-white border border-[#E8E8EF] rounded-[8px] shadow-[0_4px_20px_rgba(0,0,0,0.12)] px-4 py-3">
+      <span className="text-[13px] text-[#6B6980]">Unsaved changes</span>
+      <button
+        onClick={onSave}
+        className="h-[30px] px-3 text-[13px] font-medium text-white bg-[#7C4DFF] rounded-[6px] hover:bg-[#6b42e0] transition-colors"
+      >
+        {saved ? '✓ Saved' : 'Save changes'}
+      </button>
+    </div>
+  </div>
+);
+
+// Two-column form row: label fixed left, control fills right (max 560px)
 function SettingsRow({
   label,
   help,
@@ -24,7 +39,7 @@ function SettingsRow({
         <p className="text-[13px] font-medium text-[#111827]">{label}</p>
         {help && <p className="text-[12px] text-[#9CA3AF] mt-0.5">{help}</p>}
       </div>
-      <div className="flex-1 max-w-[360px]">{children}</div>
+      <div className="flex-1 max-w-[560px]">{children}</div>
     </div>
   );
 }
@@ -53,7 +68,7 @@ function GeneralTab() {
   const save = () => { setDirty(false); setSaved(true); setTimeout(() => setSaved(false), 2000); };
 
   return (
-    <div className="max-w-[660px]">
+    <>
       <SettingsRow label="Agency name" help="Shown throughout your workspace">
         <input className={inputCls} value={agencyName} onChange={(e) => { setAgencyName(e.target.value); mark(); }} />
       </SettingsRow>
@@ -79,14 +94,8 @@ function GeneralTab() {
         </div>
       </SettingsRow>
 
-      {dirty && (
-        <div className="flex justify-end mt-4">
-          <button onClick={save} className="h-[30px] px-4 text-[13px] font-medium text-white bg-[#7C4DFF] rounded-[6px] hover:bg-[#6b42e0] transition-colors">
-            {saved ? '✓ Saved' : 'Save changes'}
-          </button>
-        </div>
-      )}
-    </div>
+      {dirty && SAVE_BAR(saved, save)}
+    </>
   );
 }
 
@@ -120,7 +129,7 @@ function TeamTab() {
   };
 
   return (
-    <div className="max-w-[660px]">
+    <>
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <p className="text-[13px] text-[#6B6980]">{members.length} members</p>
@@ -191,7 +200,7 @@ function TeamTab() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -207,7 +216,7 @@ const INVOICES = [
 
 function BillingTab() {
   return (
-    <div className="max-w-[660px] space-y-8">
+    <div className="space-y-8">
       {/* Plan card */}
       <div className="border border-[#E8E8EF] rounded-[8px] p-5">
         <div className="flex items-start justify-between">
@@ -286,6 +295,8 @@ function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
     <button
       onClick={onToggle}
+      aria-checked={on}
+      role="switch"
       className={`w-[36px] h-[20px] rounded-full relative transition-colors flex-shrink-0 ${on ? 'bg-[#7C4DFF]' : 'bg-[#D1D5DB]'}`}
     >
       <div className={`absolute top-[2px] w-[16px] h-[16px] rounded-full bg-white shadow-sm transition-transform ${on ? 'translate-x-[18px]' : 'translate-x-[2px]'}`} />
@@ -297,9 +308,23 @@ function NotificationsTab() {
   const [states, setStates] = useState<Record<string, boolean>>(
     Object.fromEntries(NOTIFS.map((n) => [n.id, n.default]))
   );
+  const [dirty, setDirty] = useState(false);
+  const [saved, setSaved]  = useState(false);
+
+  const toggle = (id: string) => {
+    setStates((s) => ({ ...s, [id]: !s[id] }));
+    setDirty(true);
+    setSaved(false);
+  };
+
+  const save = () => {
+    setDirty(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
 
   return (
-    <div className="max-w-[660px]">
+    <>
       <p className="text-[13px] text-[#6B6980] mb-5">Email notifications sent to brad@growthlab.co.</p>
       {NOTIFS.map((n, idx) => (
         <div
@@ -310,10 +335,12 @@ function NotificationsTab() {
             <p className="text-[13px] font-medium text-[#111827]">{n.label}</p>
             <p className="text-[12px] text-[#9CA3AF] mt-0.5">{n.help}</p>
           </div>
-          <Toggle on={states[n.id]} onToggle={() => setStates((s) => ({ ...s, [n.id]: !s[n.id] }))} />
+          <Toggle on={states[n.id]} onToggle={() => toggle(n.id)} />
         </div>
       ))}
-    </div>
+
+      {dirty && SAVE_BAR(saved, save)}
+    </>
   );
 }
 

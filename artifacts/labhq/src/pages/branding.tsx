@@ -16,10 +16,12 @@ function UploadField({
   label,
   help,
   previewSize,
+  onChange,
 }: {
   label: string;
   help: string;
   previewSize: number;
+  onChange?: () => void;
 }) {
   const [preview, setPreview] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -29,6 +31,7 @@ function UploadField({
     if (!file) return;
     const url = URL.createObjectURL(file);
     setPreview(url);
+    onChange?.();
   };
 
   return (
@@ -104,12 +107,14 @@ export default function BrandingPage() {
         <p className="text-[13px] text-[#6B6980] mt-1">Customise how your workspace looks to clients.</p>
       </div>
 
-      <div className="max-w-[680px]">
+      {/* Full-width form — rows use justify-between internally */}
+      <div>
         {/* Logo upload */}
         <UploadField
           label="Logo"
           help="Shown in the client portal header. PNG or SVG, min 200×60px recommended."
           previewSize={40}
+          onChange={markDirty}
         />
 
         {/* Favicon upload */}
@@ -117,6 +122,7 @@ export default function BrandingPage() {
           label="Favicon"
           help="Browser tab icon. 32×32 or 64×64 PNG."
           previewSize={24}
+          onChange={markDirty}
         />
 
         {/* Accent colour */}
@@ -169,7 +175,7 @@ export default function BrandingPage() {
               Shown to clients on their first login. Max {WELCOME_MAX} characters.
             </p>
           </div>
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-0 max-w-[560px]">
             <textarea
               value={welcome}
               onChange={(e) => {

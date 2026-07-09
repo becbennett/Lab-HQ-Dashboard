@@ -126,7 +126,7 @@ export default function TemplatesPage() {
           {groups.map((group) => (
             <div key={group}>
               <div className="px-4 py-2 bg-[#F9FAFB] border-b border-[#E8E8EF]">
-                <span className="text-[11px] font-medium text-[#9CA3AF] uppercase tracking-wide">
+                <span className="text-[12px] font-medium text-[#9CA3AF]">
                   {group}
                 </span>
               </div>
