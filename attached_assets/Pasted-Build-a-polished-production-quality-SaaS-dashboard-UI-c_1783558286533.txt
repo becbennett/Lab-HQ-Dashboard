@@ -1,0 +1,66 @@
+Build a polished, production-quality SaaS dashboard UI called "Lab HQ —
+Mission Control" as a React app with mock data. This is a design
+prototype — no backend, but every interaction should work. Quality bar:
+Stripe Dashboard / Linear. It must NOT look AI-generated — no oversized
+hero text, no floating cards on empty white, no giant rounded buttons,
+no generic admin-template feel.
+
+LAYOUT — APP SHELL:
+- Fixed left sidebar, 240px, background #FAFAFA, 1px right border
+  #E8E8EF. Top: "Lab HQ" wordmark (18px, semibold) with a small violet
+  square logo mark. Nav items (14px, 8px vertical padding, 6px radius):
+  Clients (active), Templates, Branding, Settings — each with a 16px
+  line-style icon. Active item: #F1EDFB background, #7C4DFF text and
+  icon. Bottom of sidebar: tenant switcher — small card with agency
+  avatar, "Growth Lab Co", chevron.
+- Top bar inside content area: 56px, white, 1px bottom border. Left:
+  breadcrumb "Clients". Right: a search input (280px, subtle, with ⌘K
+  hint), notification bell with a tiny unread dot, avatar (28px circle,
+  initials "BB").
+- Content: white background #FFFFFF, max-width 1200px, 32px padding.
+
+PAGE 1 — CLIENTS (the main view):
+- Page header row: H1 "Clients" (24px semibold, NOT bigger), subtitle
+  14px #6B6980 "Every system you've deployed, tracked to live." Right:
+  primary button "New client" (violet #7C4DFF, 8px radius, 13px
+  medium, 32px tall — compact, not chunky).
+- Below: a slim stats row — four inline stat blocks separated by
+  hairlines (not cards): "Total clients 12", "Live 8", "In setup 3",
+  "Attention 1" — 13px label #6B6980 above 20px semibold number,
+  tabular numerals.
+- Onboarding link bar: one slim row (not a card): 13px label "Client
+  onboarding link", the URL in a monospace 13px pill #F4F4F8, a
+  ghost "Copy" button. Whole row 40px tall.
+- THE TABLE (the centrepiece — make it excellent): full-width, 13px
+  text, 44px rows, hairline row dividers only (no zebra). Columns:
+  Client (16px avatar circle with initial + name 13px medium + niche
+  tag 11px muted), Status (badge: 6px dot + text on tinted pill —
+  Live=green, QA=amber, Setting up=grey, Attention=red), Go-live
+  progress (100px inline progress bar 4px tall + "80%" tabular),
+  Owner (small avatar + first name), Deployed (relative, "2 days
+  ago"), and a kebab menu appearing on row hover. Row hover: #FAFAFB.
+  Rows click through to Page 2. Sortable header on Status and
+  Deployed (chevron on hover). 8 rows of realistic mock gyms/clinics/
+  trades ("Studio One Fitness", "Coastal Plumbing", "Shine Dental"...).
+- Empty state (show when filtered to none): centered, small
+  illustration-free — 15px "No clients yet", 13px muted "Share your
+  onboarding link to deploy your first client system", ghost button.
+
+PAGE 2 — CLIENT DETAIL (click any row):
+- Header: back chevron + client name (20px) + status badge inline,
+  right side: ghost "Open in GoHighLevel" + primary "Mark live".
+- Tabs (13px, underline style, 2px violet active indicator):
+  Overview / Setup answers / Checklist / Activity.
+- Overview: two-column grid of quiet definition-list cards — Deployed
+  date, Location ID (mono, copy icon on hover), Phone connected
+  (yes/no with dot), Calendar connected. Plus a vertical status
+  stepper: Deployed → Setting up → QA → Live with the current stage
+  highlighted.
+- Checklist tab: grouped sections ("In the account", "With the
+  client", "QA", "Go live") with real checkboxes, strikethrough on
+  done, a 4px progress bar at top that updates as you tick, and
+  per-item small "who" tag (You / Client). State persists in
+  localStorage.
+- Activity tab: a timeline — 12px dots on a hairline rail, 13px
+  entries: "System deployed · Jul 7, 2:14pm", "Custom values synced",
+  "Checklist item completed: Phone

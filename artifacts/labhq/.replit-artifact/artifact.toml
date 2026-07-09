@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "LabHQ"
+version = "1.0.0"
+id = "artifacts/labhq"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25714
+
+[services.development]
+run = "pnpm --filter @workspace/labhq run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/labhq", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/labhq/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25714"
+BASE_PATH = "/"

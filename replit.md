@@ -1,6 +1,6 @@
-# [Project name]
+# LabHQ — Mission Control
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A SaaS dashboard for marketing agencies to track client system deployments (GoHighLevel white-label setups). Mock data, no backend needed.
 
 ## Run & Operate
 
