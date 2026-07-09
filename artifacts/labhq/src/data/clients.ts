@@ -6,7 +6,7 @@ export interface Client {
   status: ClientStatus;
   progress: number;
   owner: string;
-  deployedAt: string; // ISO or relative
+  deployedAt: string;
   deployedRelative: string;
   niche: string;
   locationId: string;
@@ -19,16 +19,8 @@ export interface Client {
   primaryContact: string;
   email: string;
   initials: string;
-  colorTheme: string; // Tailwind bg color class
+  colorTheme: string; // kept for compat, not used in avatars
 }
-
-const colorThemes = [
-  'bg-[#E8F4FD] text-[#0369A1]',
-  'bg-[#FEF3C7] text-[#B45309]',
-  'bg-[#D1FAE5] text-[#047857]',
-  'bg-[#EDE9FE] text-[#6D28D9]',
-  'bg-[#FEE2E2] text-[#B91C1C]'
-];
 
 export const mockClients: Client[] = [
   {
@@ -50,7 +42,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Jordan Mills',
     email: 'jordan@studioone.com',
     initials: 'S',
-    colorTheme: colorThemes[0]
+    colorTheme: '',
   },
   {
     id: '2',
@@ -71,7 +63,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Dave Waters',
     email: 'dave@coastalplumbing.com',
     initials: 'C',
-    colorTheme: colorThemes[1]
+    colorTheme: '',
   },
   {
     id: '3',
@@ -92,7 +84,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Dr. Emily Chen',
     email: 'hello@shinedental.com',
     initials: 'S',
-    colorTheme: colorThemes[2]
+    colorTheme: '',
   },
   {
     id: '4',
@@ -113,7 +105,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Marcus Johnson',
     email: 'marcus@peakgym.com',
     initials: 'P',
-    colorTheme: colorThemes[3]
+    colorTheme: '',
   },
   {
     id: '5',
@@ -134,7 +126,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Anna Smith',
     email: 'anna@riversidephysio.com',
     initials: 'R',
-    colorTheme: colorThemes[4]
+    colorTheme: '',
   },
   {
     id: '6',
@@ -155,7 +147,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Tom Hardy',
     email: 'tom@truenorthhvac.com',
     initials: 'T',
-    colorTheme: colorThemes[0]
+    colorTheme: '',
   },
   {
     id: '7',
@@ -176,7 +168,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Jessica Alba',
     email: 'info@luminaryskin.com',
     initials: 'L',
-    colorTheme: colorThemes[1]
+    colorTheme: '',
   },
   {
     id: '8',
@@ -197,7 +189,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Dana White',
     email: 'dana@ironcladmma.com',
     initials: 'I',
-    colorTheme: colorThemes[2]
+    colorTheme: '',
   },
   {
     id: '9',
@@ -218,7 +210,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Kyle Reese',
     email: 'kyle@elevatecrossfit.com',
     initials: 'E',
-    colorTheme: colorThemes[3]
+    colorTheme: '',
   },
   {
     id: '10',
@@ -239,7 +231,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Marco Rossi',
     email: 'marco@prestigeauto.com',
     initials: 'P',
-    colorTheme: colorThemes[4]
+    colorTheme: '',
   },
   {
     id: '11',
@@ -260,7 +252,7 @@ export const mockClients: Client[] = [
     primaryContact: 'Dr. Rachel Kim',
     email: 'hello@clarityoptometry.com',
     initials: 'C',
-    colorTheme: colorThemes[0]
+    colorTheme: '',
   },
   {
     id: '12',
@@ -281,8 +273,8 @@ export const mockClients: Client[] = [
     primaryContact: 'Steve Barker',
     email: 'steve@blueprintbuilders.com',
     initials: 'B',
-    colorTheme: colorThemes[1]
-  }
+    colorTheme: '',
+  },
 ];
 
 export interface ActivityEntry {
@@ -299,5 +291,72 @@ export const mockActivity: ActivityEntry[] = [
   { id: '4', text: 'Client completed intake form', timestamp: '2:17pm', dateStr: 'Jul 9' },
   { id: '5', text: 'Checklist item completed: Import snapshot', timestamp: '9:44am', dateStr: 'Jul 10' },
   { id: '6', text: 'QA review started', timestamp: '11:00am', dateStr: 'Jul 11' },
-  { id: '7', text: 'Calendar integration verified', timestamp: '3:52pm', dateStr: 'Jul 11' }
-].reverse(); // Newest first
+  { id: '7', text: 'Calendar integration verified', timestamp: '3:52pm', dateStr: 'Jul 11' },
+].reverse();
+
+// ─── Shared checklist types ───────────────────────────────────────────────────
+
+export interface ChecklistItem {
+  id: string;
+  group: string;
+  text: string;
+  owner: 'You' | 'Client';
+  checked: boolean;
+}
+
+export const DEFAULT_CHECKLIST: ChecklistItem[] = [
+  { id: 'c1',  group: 'In the account',  text: 'Import snapshot',                  owner: 'You',    checked: false },
+  { id: 'c2',  group: 'In the account',  text: 'Configure custom values',           owner: 'You',    checked: false },
+  { id: 'c3',  group: 'In the account',  text: 'Set up sub-account branding',       owner: 'You',    checked: false },
+  { id: 'c4',  group: 'With the client', text: 'Share onboarding form link',        owner: 'You',    checked: false },
+  { id: 'c5',  group: 'With the client', text: 'Client completes intake form',      owner: 'Client', checked: false },
+  { id: 'c6',  group: 'With the client', text: 'Confirm contact details',           owner: 'You',    checked: false },
+  { id: 'c7',  group: 'QA',              text: 'Test automation triggers',          owner: 'You',    checked: false },
+  { id: 'c8',  group: 'QA',              text: 'Verify lead form submission',       owner: 'You',    checked: false },
+  { id: 'c9',  group: 'QA',              text: 'Check calendar integration',        owner: 'You',    checked: false },
+  { id: 'c10', group: 'Go live',         text: 'Remove test contacts',              owner: 'You',    checked: false },
+  { id: 'c11', group: 'Go live',         text: 'Set live date in system',           owner: 'You',    checked: false },
+  { id: 'c12', group: 'Go live',         text: 'Notify client via email',           owner: 'You',    checked: false },
+];
+
+// ─── Global cross-client activity ────────────────────────────────────────────
+
+export type GlobalActivityType = 'deployment' | 'go-live' | 'attention' | 'setup' | 'general';
+
+export interface GlobalActivityEntry {
+  id: string;
+  clientId: string;
+  clientName: string;
+  type: GlobalActivityType;
+  text: string;
+  timestamp: string;
+  dateGroup: string; // 'Today' | 'Yesterday' | 'Jul 7' etc.
+}
+
+export const mockGlobalActivity: GlobalActivityEntry[] = [
+  // Today
+  { id: 'g1',  clientId: '1',  clientName: 'Studio One Fitness',    type: 'go-live',    text: 'Marked as live',                        timestamp: '9:12am',  dateGroup: 'Today' },
+  { id: 'g2',  clientId: '12', clientName: 'Blueprint Builders',    type: 'attention',  text: 'Phone connection failed to verify',      timestamp: '8:44am',  dateGroup: 'Today' },
+  { id: 'g3',  clientId: '5',  clientName: 'Riverside Physio',      type: 'setup',      text: 'Client completed intake form',           timestamp: '8:05am',  dateGroup: 'Today' },
+  // Yesterday
+  { id: 'g4',  clientId: '2',  clientName: 'Coastal Plumbing',      type: 'attention',  text: 'Automation trigger errors detected',     timestamp: '4:20pm',  dateGroup: 'Yesterday' },
+  { id: 'g5',  clientId: '6',  clientName: 'TrueNorth HVAC',        type: 'setup',      text: 'Calendar integration connected',         timestamp: '2:58pm',  dateGroup: 'Yesterday' },
+  { id: 'g6',  clientId: '3',  clientName: 'Shine Dental',          type: 'setup',      text: 'Client reviewed and approved setup',    timestamp: '11:30am', dateGroup: 'Yesterday' },
+  // Jul 7
+  { id: 'g7',  clientId: '12', clientName: 'Blueprint Builders',    type: 'deployment', text: 'System deployed',                       timestamp: '8:00am',  dateGroup: 'Jul 7' },
+  { id: 'g8',  clientId: '5',  clientName: 'Riverside Physio',      type: 'deployment', text: 'System deployed',                       timestamp: '7:45am',  dateGroup: 'Jul 7' },
+  { id: 'g9',  clientId: '1',  clientName: 'Studio One Fitness',    type: 'setup',      text: 'Custom values synced',                  timestamp: '4:30pm',  dateGroup: 'Jul 7' },
+  // Jul 6
+  { id: 'g10', clientId: '6',  clientName: 'TrueNorth HVAC',        type: 'setup',      text: 'Snapshot imported successfully',        timestamp: '3:15pm',  dateGroup: 'Jul 6' },
+  { id: 'g11', clientId: '3',  clientName: 'Shine Dental',          type: 'go-live',    text: 'Marked as live',                        timestamp: '10:00am', dateGroup: 'Jul 6' },
+  // Jul 5
+  { id: 'g12', clientId: '2',  clientName: 'Coastal Plumbing',      type: 'attention',  text: 'Flagged — low onboarding engagement',   timestamp: '1:45pm',  dateGroup: 'Jul 5' },
+  { id: 'g13', clientId: '7',  clientName: 'Luminary Skin Clinic',  type: 'setup',      text: 'QA review passed',                      timestamp: '11:20am', dateGroup: 'Jul 5' },
+  // Jul 4
+  { id: 'g14', clientId: '5',  clientName: 'Riverside Physio',      type: 'setup',      text: 'Onboarding form sent to client',        timestamp: '9:00am',  dateGroup: 'Jul 4' },
+  { id: 'g15', clientId: '8',  clientName: 'Ironclad MMA',          type: 'general',    text: 'Final invoice sent',                    timestamp: '2:30pm',  dateGroup: 'Jul 4' },
+  // Jul 2
+  { id: 'g16', clientId: '3',  clientName: 'Shine Dental',          type: 'deployment', text: 'System deployed',                       timestamp: '10:00am', dateGroup: 'Jul 2' },
+];
+
+export const GLOBAL_ACTIVITY_DATE_ORDER = ['Today', 'Yesterday', 'Jul 7', 'Jul 6', 'Jul 5', 'Jul 4', 'Jul 2'];

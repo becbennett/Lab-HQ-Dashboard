@@ -1,0 +1,55 @@
+Refinements to the Lab HQ dashboard. Keep the shell, sidebar, tab pattern
+and overall system exactly — this is polish + completing the app.
+
+VISUAL POLISH (Clients page):
+1. Avatars: kill the random pastel colours. All client avatars: #F1F0F7
+   background, #6B6980 semibold initial. Same for owner avatars.
+2. H1 "Clients" max 24px; reduce the gap between header and stat row to
+   24px. Remove the breadcrumb "Clients" from the top bar (redundant) —
+   top bar keeps search, bell, avatar only.
+3. Status badges: EVERY status is dot + text on a subtle tinted pill —
+   Live (green tint), Setting up (neutral grey tint), QA (amber tint),
+   Attention (red tint). Same size, same shape, always.
+4. Table: column headers sentence case 12px muted (not ALL CAPS), row
+   height 48px, progress bar colour follows status (green when live,
+   amber for QA/setup, red for attention), kebab menu on row hover.
+5. Onboarding link row: URL pill shows growthlab.labhq.co (subdomain
+   pattern, not a path), add a tiny QR icon button beside Copy.
+
+BUILD THE REMAINING TABS (replace every "coming soon"):
+6. CLIENT DETAIL (click any row): header = back chevron, client name
+   20px, status badge inline; right: ghost "Open in GoHighLevel" +
+   primary "Mark live". Underline-style tabs: Overview / Setup answers /
+   Checklist / Activity.
+   - Overview: quiet definition-list cards (Deployed date, Location ID
+     in mono with copy icon, Phone connected y/n dot, Calendar connected
+     y/n dot) + a vertical status stepper Deployed → Setting up → QA →
+     Live, current stage highlighted.
+   - Setup answers: two-column key/value rows, copy icon on hover per
+     row, "Copy all" + "Download CSV" ghost buttons top right (CSV
+     generates from mock data).
+   - Checklist: grouped sections (In the account / With the client /
+     QA / Go live), real checkboxes with strikethrough, You/Client tag
+     per item, 4px progress bar at top updating live, state persisted
+     in localStorage and driving the row's progress on the Clients page.
+   - Activity: timeline — 12px status dots on a hairline rail, 13px
+     entries with relative times.
+7. ACTIVITY (new sidebar tab, between Clients and Templates): cross-
+   client feed grouped by day (Today / Yesterday / date), filter pills
+   All / Needs attention / Deployments / Go-lives, ~15 mock entries.
+   The topbar bell shows unread count and opens this tab.
+8. TEMPLATES: two sections. "Go-live checklist" — the default checklist
+   as an editable list (rename, add, delete, drag reorder, You/Client
+   tag per item, Restore default). "Snapshot templates" — cards: "Lab
+   HQ v1" (Active badge, version, last updated, kebab: Rename/Set
+   active) + a dashed "Add template" card.
+9. BRANDING: two-column setting rows (label + help left, control right):
+   logo upload with 40px live preview, favicon upload, accent colour
+   (swatches + hex input), welcome message (textarea, 280 counter).
+   "Save changes" bar docks bottom-right ONLY when dirty.
+10. SETTINGS: same underline tabs — General (agency name, subdomain,
+    timezone), Team (member list with role tags, invite — mock),
+    Billing (plan card "Founding agency — $397/month", payment method
+    row, invoices table — mock), Notifications (email toggles).
+11. Page <title> "Lab HQ — Mission Control". Check everything at 1280px
+    and 375px.
